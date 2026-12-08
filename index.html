@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B7447">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Menú y compra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Menú y compra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: ajustes a la izquierda, resultados a la derecha. La lista de la compra es un ticket de súper (lo único con carácter fuerte); el resto, sobrio. */
+:root{
+  --bg:#F1F4EE; --surface:#FFFFFF; --surface-2:#E7ECE4; --ink:#16201A; --muted:#55645A; --line:#D3DBD0;
+  --accent:#1B7447; --on-accent:#FFFFFF; --tag:#FFD23F; --on-tag:#2A2200;
+  --alert:#B3261E; --on-alert:#FFFFFF; --warn:#8F3D08; --warn-bg:#FBEBDD;
+  --ticket:#F8F8F3; --ticket-ink:#1A211C; --ticket-mute:#626C66; --ticket-line:#B8BEB4;
+  --hero:#1B7447; --hero-2:#14593A; --on-hero:#FFFFFF; --dot:#CBD4C6;
+  --p-apple:#E0483E; --p-carrot:#F28A2E; --p-leaf:#52B788; --p-milk:#E4F0FB; --p-bread:#E0A95E; --p-cart:#FFD23F; --p-metal:#0F2B1D;
+  --f-display:'Bricolage Grotesque',system-ui,sans-serif; --f-body:'Figtree',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1511; --surface:#17201A; --surface-2:#202B24; --ink:#E7EEE8; --muted:#9AA99F; --line:#2B382F;
+    --accent:#4FC48A; --on-accent:#06150C; --tag:#F2C744; --on-tag:#241C00;
+    --alert:#FF8A80; --on-alert:#2B0705; --warn:#F0A468; --warn-bg:#2E2013;
+    --hero:#175C3B; --hero-2:#0F4129; --dot:#1E2A22;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1511; --surface:#17201A; --surface-2:#202B24; --ink:#E7EEE8; --muted:#9AA99F; --line:#2B382F;
+  --accent:#4FC48A; --on-accent:#06150C; --tag:#F2C744; --on-tag:#241C00;
+  --alert:#FF8A80; --on-alert:#2B0705; --warn:#F0A468; --warn-bg:#2E2013;
+  --hero:#175C3B; --hero-2:#0F4129; --dot:#1E2A22;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.6px);background-size:22px 22px;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+.shell{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{margin-bottom:22px}
+.hero{position:relative;overflow:hidden;border-radius:22px;background:var(--hero);color:var(--on-hero);display:grid;gap:8px;grid-template-columns:minmax(0,1fr);align-items:center;padding:26px 22px 0}
+.hero::before{content:"";position:absolute;inset:auto -10% -55% 30%;height:100%;border-radius:50%;background:var(--hero-2)}
+.hero .txt{position:relative;z-index:1;min-width:0}
+.hero h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:700;letter-spacing:-.02em;max-width:14ch}
+.hero p{margin:12px 0 0;max-width:46ch;opacity:.92}
+.hero .perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .perks span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px 5px 9px;font-size:.84rem;font-weight:600}
+.hero .perks .ic{width:16px;height:16px}
+.hero .art{position:relative;z-index:1;width:min(100%,380px);justify-self:center;margin-bottom:-4px}
+.hero .art svg{display:block;width:100%;height:auto}
+@media (min-width:760px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:34px 36px 0}.hero .art{justify-self:end}}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.art .s-line{stroke:var(--p-metal);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.art .f-cart{fill:var(--p-cart)}.art .f-apple{fill:var(--p-apple)}.art .f-carrot{fill:var(--p-carrot)}.art .f-leaf{fill:var(--p-leaf)}.art .f-milk{fill:var(--p-milk)}.art .f-bread{fill:var(--p-bread)}.art .f-metal{fill:var(--p-metal)}.art .f-wheel{fill:var(--p-cart)}
+.art .speed{stroke:rgba(255,255,255,.35);stroke-width:5;stroke-linecap:round}
+
+.layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){
+  .layout{grid-template-columns:360px minmax(0,1fr);align-items:start}
+  .panel-form{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel-form{padding:20px 18px}
+.field{border:0;padding:0;margin:0 0 20px;min-width:0}
+.field legend,.field .lbl{font-family:var(--f-display);font-weight:600;font-size:1rem;padding:0;margin-bottom:8px;display:block}
+.hint{color:var(--muted);font-size:.84rem;margin:6px 0 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sublbl{display:block;font-size:.84rem;color:var(--muted);margin-bottom:4px}
+
+.stepper{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.stepper button{width:40px;border:0;background:var(--surface-2);cursor:pointer;font-size:1.2rem;line-height:1}
+.stepper button:hover{background:var(--line)}
+.stepper input{width:100%;min-width:0;border:0;text-align:center;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield;padding:8px 0}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.money{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding-right:12px}
+.money input{flex:1;min-width:0;border:0;background:transparent;padding:9px 12px;font-weight:600;font-variant-numeric:tabular-nums}
+.money span{color:var(--muted);font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-block}
+.chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:500;font-size:.9rem}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip.alg input:checked+span{background:var(--alert);border-color:var(--alert);color:var(--on-alert)}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.text{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.check input{margin-top:4px;accent-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+
+.results{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.results>*{min-width:0}
+.summary{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.summary{grid-template-columns:auto minmax(0,1fr)}}
+.pricetag{background:var(--tag);color:var(--on-tag);padding:18px 26px 18px 38px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  clip-path:polygon(22px 0,100% 0,100% 100%,22px 100%,0 50%);min-width:230px;
+  background-image:radial-gradient(circle at 17px 50%,var(--bg) 0 5px,transparent 5.5px)}
+.pricetag .k{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.pricetag strong{font-family:var(--f-display);font-size:clamp(2.2rem,6vw,3.2rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pricetag .s{font-size:.9rem}
+.budget .head{display:flex;justify-content:space-between;gap:12px;font-weight:600;flex-wrap:wrap}
+.bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:10px 0}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.bar.over span{background:var(--alert)}
+.budget p{margin:0;color:var(--muted);font-size:.92rem}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat dt{font-size:.8rem;color:var(--muted);margin:0}
+.stat dd{margin:2px 0 0;font-family:var(--f-display);font-weight:600;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.stat dd small{font-family:var(--f-body);font-weight:400;font-size:.82rem;color:var(--muted)}
+.notice{border-radius:12px;padding:12px 14px;background:var(--warn-bg);color:var(--warn);font-size:.92rem}
+.notice+.notice{margin-top:8px}
+.notice.info{background:var(--surface-2);color:var(--ink)}
+.notices{display:grid;gap:8px}
+.notices:empty{display:none}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:10px 14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel-head{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+.panel-head h2{font-size:1.25rem}
+.panel-head .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+.days{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.day h3{font-size:1.05rem;margin-bottom:8px}
+.meal{border-top:1px solid var(--line)}
+.meal summary{list-style:none;cursor:pointer;padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.meal summary::-webkit-details-marker{display:none}
+.meal .tag{grid-column:1/-1;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.meal .nm{font-weight:600}
+.meal .tm{color:var(--muted);font-size:.84rem;white-space:nowrap}
+.meal summary::after{content:"";}
+.meal[open] summary .nm{color:var(--accent)}
+.rbody{padding:2px 0 14px;display:grid;gap:12px;min-width:0}
+.rbody h4{margin:0 0 4px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rbody ul,.rbody ol{margin:0;padding-left:20px}
+.rbody li{margin:2px 0}
+.rbody .via{display:inline-block;background:var(--surface-2);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.meal.empty{padding:10px 0;color:var(--muted);font-size:.9rem}
+
+.ticket-wrap{overflow-x:auto;padding-bottom:20px}
+.ticket{background:var(--ticket);color:var(--ticket-ink);font-family:var(--f-mono);font-size:13px;line-height:1.45;padding:22px 18px 26px;position:relative;max-width:600px;margin:0 0 14px;
+  box-shadow:0 12px 30px -20px rgba(0,0,0,.5)}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  background:linear-gradient(-45deg,transparent 5.7px,var(--ticket) 0),linear-gradient(45deg,transparent 5.7px,var(--ticket) 0);background-size:11.4px 8px;background-repeat:repeat-x}
+.ticket .tt{text-align:center;border-bottom:2px dashed var(--ticket-line);padding-bottom:12px;margin-bottom:6px}
+.ticket .tt b{display:block;font-size:15px;letter-spacing:.12em}
+.ticket .tt span{color:var(--ticket-mute)}
+.ticket h3{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:16px 0 4px;color:var(--ticket-mute);font-weight:600}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:5px 0;border-bottom:1px dotted var(--ticket-line)}
+.tl input{accent-color:#1B7447;margin:0;transform:translateY(2px)}
+.tl .n{min-width:0}
+.tl .n small{display:block;color:var(--ticket-mute);font-size:11.5px}
+.tl .p{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tl.done .n b{text-decoration:line-through;color:var(--ticket-mute);font-weight:500}
+.tl.own .p{color:var(--ticket-mute)}
+.tot{border-top:2px dashed var(--ticket-line);margin-top:16px;padding-top:10px;display:grid;gap:4px}
+.tot div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.tot .big{font-size:18px;font-weight:600}
+.tot .foot{color:var(--ticket-mute);font-size:11.5px;display:block;margin-top:6px}
+.copybox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px;font-family:var(--f-mono);font-size:12px;margin-bottom:12px}
+
+.cmp{display:grid;gap:10px}
+.cmp-row{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cmp-row.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cmp-row .nm{font-weight:700}
+.cmp-row .bar{margin:0}
+.cmp-row .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.cmp-row .val small{display:block;font-weight:500;color:var(--muted)}
+.cmp-row .use{grid-column:1/-1;justify-self:start}
+@media (min-width:560px){.cmp-row{grid-template-columns:110px minmax(0,1fr) 150px auto}.cmp-row .use{grid-column:auto}}
+.pricetag .k{display:flex;align-items:center;gap:10px}
+.cartic{position:relative;display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--on-tag);color:var(--tag);align-items:center;justify-content:center}
+.cartic .ic{width:20px;height:20px}
+.cartic b{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--alert);color:var(--on-alert);font-size:.72rem;display:flex;align-items:center;justify-content:center;letter-spacing:0;border:2px solid var(--tag);font-variant-numeric:tabular-nums}
+.cartic.bump{animation:bump .45s}
+@keyframes bump{30%{transform:translateY(-5px) rotate(-8deg)}60%{transform:translateY(0) rotate(5deg)}}
+.panel-head h2{display:flex;align-items:center;gap:10px}
+.panel-head h2 .ic{width:1.25em;height:1.25em;color:var(--accent)}
+.tabs button{display:inline-flex;align-items:center;gap:8px}
+.meal .tag{display:inline-flex;align-items:center;gap:6px}
+.meal .tag .ic{width:15px;height:15px}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn.swap{padding:6px 12px;font-size:.86rem;color:var(--accent)}
+.btn.swap:disabled{opacity:.5;cursor:not-allowed}
+.btn.swap .ic{width:16px;height:16px}
+.day{position:relative}
+.day h3{display:flex;align-items:center;gap:10px}
+.day h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--tag);box-shadow:0 0 0 3px var(--surface-2)}
+.ticket h3{display:flex;align-items:center;gap:8px}
+.ticket h3 .ic{width:16px;height:16px;color:#1B7447}
+.ticket .tt .ic{display:block;margin:0 auto 4px;width:30px;height:30px;color:#1B7447}
+.chip .dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);color:var(--ink);font-style:normal;font-weight:700;font-size:.72rem}
+.chip input:checked+span .dot{background:var(--tag);color:var(--on-tag)}
+.chip .ic{width:16px;height:16px}
+.panel-form legend{display:flex;align-items:center;gap:8px}
+.cmp-row .use.picked{display:inline-flex;align-items:center;gap:6px}
+.legal{color:var(--muted);font-size:.84rem;margin-top:14px}
+.legal a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="shell">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 3.5h3l2.3 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L21 7.5H6"/><circle cx="10" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19l8-8"/></symbol>
+    <symbol id="i-meat" viewBox="0 0 24 24"><path d="M15 3.5a5.5 5.5 0 0 1 3.5 9.7l-2 .8-4.2-4.2.8-2A5.5 5.5 0 0 1 15 3.5z"/><path d="M12.3 9.8L6 16"/><circle cx="5" cy="17" r="1.6"/><circle cx="7" cy="19" r="1.6"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-5 9-6 13.5-2l4.5-3v10l-4.5-3c-4.5 4-10.500 3-13.500-2z"/><circle cx="8" cy="11" r=".6"/></symbol>
+    <symbol id="i-milk" viewBox="0 0 24 24"><path d="M8.5 3h7l1.5 4v14H7V7z"/><path d="M7 7h10M10 12h4"/></symbol>
+    <symbol id="i-bread" viewBox="0 0 24 24"><path d="M5 10.5A3.800 3.800 0 0 1 8 4h8a3.800 3.800 0 0 1 3 6.500V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M9 10v5M15 10v5"/></symbol>
+    <symbol id="i-jar" viewBox="0 0 24 24"><path d="M7.500 3h9v3h-9z"/><path d="M6 6h12v15H6z"/><path d="M6 11h12M6 16h12"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.500 6l1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M6 21h12M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2M9 6c0-1.500 1-1.500 1-3M14 6c0-1.500 1-1.500 1-3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12.500V4h8.500l9 9a1.500 1.500 0 0 1 0 2.100l-6.400 6.400a1.500 1.500 0 0 1-2.100 0z"/><circle cx="7.500" cy="8.500" r="1.300"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+  </defs></svg>
+  <header class="top">
+    <div class="hero">
+      <div class="txt">
+        <h1>Menú y compra de la semana</h1>
+        <p>Dinos cuántos sois, qué cocina tenéis, qué no podéis comer y cuánto queréis gastar. Te llenamos el carro con las comidas, sus recetas y el gasto estimado.</p>
+        <div class="perks">
+          <span><svg class="ic"><use href="#i-pot"/></svg>Recetas paso a paso</span>
+          <span><svg class="ic"><use href="#i-list"/></svg>Lista de la compra</span>
+          <span><svg class="ic"><use href="#i-shield"/></svg>Sin tus alérgenos</span>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 380 260">
+          <path class="speed" d="M18 120h42M6 150h54M26 180h34"/>
+          <!-- productos que asoman del carro -->
+          <g>
+            <rect class="f-milk" x="118" y="40" width="46" height="74" rx="6"/>
+            <path class="f-milk" d="M118 40l12-18h22l12 18z"/>
+            <rect class="f-cart" x="118" y="62" width="46" height="22"/>
+            <path class="f-carrot" d="M236 28l22 78-36 4z" transform="rotate(8 240 70)"/>
+            <path class="f-leaf" d="M226 30c-6-16 4-24 12-26 2 10-2 20-8 28zM240 28c2-16 14-20 22-18-2 10-8 18-18 22z"/>
+            <circle class="f-apple" cx="196" cy="86" r="30"/>
+            <path class="f-leaf" d="M196 58c0-12 8-18 16-18 0 8-6 16-16 18z"/>
+            <path class="s-line" d="M196 58c0-6 0-10-3-14" style="stroke-width:4"/>
+            <path class="f-bread" d="M262 62a22 22 0 0 1 40-8 22 22 0 0 1 8 42l-8 14h-36l-8-14a22 22 0 0 1 4-34z"/>
+            <path d="M276 66v20M290 66v20" stroke="rgba(0,0,0,.18)" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- carro -->
+          <path class="f-cart" d="M78 96h266l-26 100a16 16 0 0 1-15 12H128a16 16 0 0 1-15-12z"/>
+          <path d="M96 128h234M104 160h214" stroke="var(--p-metal)" stroke-width="5" stroke-linecap="round" opacity=".35" fill="none"/>
+          <path d="M150 100l10 104M200 100v108M250 100l-8 104M300 100l-18 100" stroke="var(--p-metal)" stroke-width="4" stroke-linecap="round" opacity=".25" fill="none"/>
+          <path class="s-line" d="M30 72h34a8 8 0 0 1 8 6l30 126a16 16 0 0 0 15 12h200"/>
+          <circle class="f-metal" cx="152" cy="236" r="16"/><circle class="f-wheel" cx="152" cy="236" r="6"/>
+          <circle class="f-metal" cx="300" cy="236" r="16"/><circle class="f-wheel" cx="300" cy="236" r="6"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <form class="card panel-form" id="form" autocomplete="off" onsubmit="return false">
+      <fieldset class="field">
+        <legend>¿Cuántos sois?</legend>
+        <div class="row2">
+          <div><label class="sublbl" for="adults">Adultos</label>
+            <div class="stepper"><button type="button" data-step="adults" data-dir="-1" aria-label="Un adulto menos">−</button><input id="adults" type="number" min="1" max="12" value="2" inputmode="numeric"><button type="button" data-step="adults" data-dir="1" aria-label="Un adulto más">+</button></div></div>
+          <div><label class="sublbl" for="children">Niños</label>
+            <div class="stepper"><button type="button" data-step="children" data-dir="-1" aria-label="Un niño menos">−</button><input id="children" type="number" min="0" max="10" value="0" inputmode="numeric"><button type="button" data-step="children" data-dir="1" aria-label="Un niño más">+</button></div></div>
+        </div>
+        <p class="hint">Cada niño cuenta como 0,6 raciones de adulto.</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Comidas al día</legend>
+        <div class="chips" id="chipsMeals"></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Días</legend>
+        <div class="stepper"><button type="button" data-step="days" data-dir="-1" aria-label="Un día menos">−</button><input id="days" type="number" min="1" max="14" value="7" inputmode="numeric"><button type="button" data-step="days" data-dir="1" aria-label="Un día más">+</button></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Presupuesto para toda la compra</legend>
+        <label class="money"><input id="budget" type="number" min="0" step="5" value="90" inputmode="decimal" aria-label="Presupuesto en euros"><span>€</span></label>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Supermercado</legend>
+        <div class="chips" id="chipsStore"></div>
+        <p class="hint">Los cinco con más cuota en España. Los precios cambian según la cadena.</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Qué tienes en la cocina</legend>
+        <div class="chips" id="chipsEq"></div>
+        <p class="hint">Solo se proponen recetas que puedas hacer con esto.</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Alergias e intolerancias</legend>
+        <div class="chips" id="chipsAlg"></div>
+        <label class="sublbl" for="extra" style="margin-top:12px">Otros ingredientes que no quieres</label>
+        <input class="text" id="extra" type="text" placeholder="p. ej. aguacate, champiñones">
+      </fieldset>
+
+      <fieldset class="field" style="margin-bottom:6px">
+        <label class="check"><input type="checkbox" id="pantry"><span>Ya tengo lo básico en casa (aceite, sal, pimentón, vinagre, orégano)</span></label>
+      </fieldset>
+    </form>
+
+    <main class="results" id="results">
+      <section class="summary">
+        <div class="pricetag"><span class="k"><span class="cartic"><svg class="ic"><use href="#i-cart"/></svg><b id="cartCount">0</b></span>Total estimado</span><strong id="total">0,00 €</strong><span class="s" id="storeName"></span></div>
+        <div class="card budget">
+          <div class="head"><span>Presupuesto</span><span id="budgetTxt"></span></div>
+          <div class="bar" id="bar"><span id="barFill" style="width:0"></span></div>
+          <p id="budgetMsg"></p>
+        </div>
+      </section>
+      <dl class="stats" id="stats"></dl>
+      <div class="notices" id="notices"></div>
+
+      <div>
+        <div class="tabs" role="tablist" aria-label="Resultados">
+          <button role="tab" id="tab-menu" aria-selected="true" aria-controls="p-menu" data-tab="menu"><svg class="ic"><use href="#i-pot"/></svg>Menú y recetas</button>
+          <button role="tab" id="tab-lista" aria-selected="false" aria-controls="p-lista" data-tab="lista"><svg class="ic"><use href="#i-cart"/></svg>Lista de la compra</button>
+          <button role="tab" id="tab-super" aria-selected="false" aria-controls="p-super" data-tab="super"><svg class="ic"><use href="#i-scale"/></svg>Comparar supermercados</button>
+        </div>
+      </div>
+
+      <section id="p-menu" role="tabpanel" aria-labelledby="tab-menu">
+        <div class="panel-head"><h2><svg class="ic"><use href="#i-plate"/></svg>Qué se come cada día</h2>
+          <div class="acts"><button type="button" class="btn" id="toggleAll">Abrir todas las recetas</button><button type="button" class="btn primary" id="regen">Proponer otro menú</button></div></div>
+        <div class="days" id="days-out"></div>
+      </section>
+
+      <section id="p-lista" role="tabpanel" aria-labelledby="tab-lista" hidden>
+        <div class="panel-head"><h2><svg class="ic"><use href="#i-cart"/></svg>Lista de la compra</h2>
+          <div class="acts"><button type="button" class="btn" id="copyList">Copiar lista</button></div></div>
+        <textarea class="copybox" id="copybox" readonly hidden aria-label="Lista para copiar"></textarea>
+        <div class="ticket-wrap"><div class="ticket" id="ticket"></div></div>
+      </section>
+
+      <section id="p-super" role="tabpanel" aria-labelledby="tab-super" hidden>
+        <div class="panel-head"><h2><svg class="ic"><use href="#i-scale"/></svg>La misma compra en cada cadena</h2></div>
+        <div class="cmp" id="cmp"></div>
+      </section>
+
+      <p class="legal">Los precios de cada producto son estimaciones propias para una compra normal en España, no precios en vivo de las tiendas. La diferencia entre cadenas sale del coste anual de la Cesta OCU 2026 (<a href="https://www.ocu.org/consumo-familia/supermercados/informe/cadenas-mas-baratas" target="_blank" rel="noopener">OCU, cadenas más baratas</a>). Revisa siempre el etiquetado si tienes alergias: los ingredientes y las trazas cambian según la marca.</p>
+    </main>
+  </div>
+</div>
+
+<script>
+/*ENGINE_START*/
+const MEALS={d:'Desayuno',c:'Comida',x:'Cena'};
+const EQS={placa:'Placa',airfryer:'Air fryer',horno:'Horno',microondas:'Microondas'};
+const EQ_NAME={placa:'Con placa',airfryer:'En el air fryer',horno:'Al horno',microondas:'Con microondas',none:'Sin cocinar'};
+const ALG={gluten:'Gluten',lactosa:'Lactosa / lácteos',huevo:'Huevo',pescado:'Pescado',marisco:'Marisco',cacahuete:'Cacahuete',frutos_secos:'Frutos secos',soja:'Soja',sesamo:'Sésamo',legumbres:'Legumbres',apio:'Apio'};
+/* r = coste de la misma compra respecto a Mercadona, a partir del coste anual de la Cesta OCU 2026 */
+const STORES=[
+  {id:'mercadona',n:'Mercadona',r:1},
+  {id:'lidl',n:'Lidl',r:6054.32/6094.12},
+  {id:'carrefour',n:'Carrefour',r:6281.34/6094.12},
+  {id:'alcampo',n:'Alcampo',r:5941.55/6094.12},
+  {id:'eroski',n:'Eroski',r:6516.67/6094.12}
+];
+const CAT={V:'Frutas y verduras',C:'Carne',P:'Pescado y marisco',L:'Lácteos y huevos',S:'Pan, pasta y cereales',D:'Legumbres, conservas y despensa'};
+const ING={};
+const A=(id,n,u,p,c,k,a=[],h=false)=>{ING[id]={n,u,p,c,k,a,h}};
+A('tomate','Tomate','g',1000,2.4,'V');
+A('cebolla','Cebolla','g',1000,1.5,'V');
+A('ajo','Ajo (dientes)','ud',12,0.9,'V');
+A('pimiento','Pimiento','g',500,2.1,'V');
+A('calabacin','Calabacín','g',500,1.4,'V');
+A('zanahoria','Zanahoria','g',1000,1.3,'V');
+A('patata','Patata','g',1500,1.9,'V');
+A('lechuga','Ensalada en bolsa','g',200,1.35,'V');
+A('espinacas','Espinacas frescas','g',250,1.7,'V');
+A('champi','Champiñones','g',500,2.3,'V');
+A('brocoli','Brócoli','g',500,1.9,'V');
+A('berenjena','Berenjena','g',500,1.6,'V');
+A('pepino','Pepino','ud',1,0.75,'V');
+A('aguacate','Aguacate','ud',2,2.7,'V');
+A('platano','Plátano','ud',6,1.6,'V');
+A('manzana','Manzana','ud',6,2.1,'V');
+A('mandarina','Mandarinas','ud',8,2.2,'V');
+A('limon','Limón','ud',3,1.1,'V');
+A('pechuga','Pechuga de pollo (filetes)','g',600,5.4,'C');
+A('muslos','Contramuslos de pollo','g',1000,4.6,'C');
+A('picada','Carne picada','g',500,4.2,'C');
+A('lomo','Lomo de cerdo (filetes)','g',500,4.6,'C');
+A('jamon','Jamón cocido','g',200,2.4,'C');
+A('merluza','Merluza (filetes congelados)','g',500,5.5,'P',['pescado']);
+A('salmon','Salmón (lomos)','g',300,5.2,'P',['pescado']);
+A('atun','Atún en conserva (lata)','ud',3,3.3,'P',['pescado']);
+A('gambas','Gambas peladas congeladas','g',500,6.9,'P',['marisco']);
+A('leche','Leche','ml',1000,0.98,'L',['lactosa']);
+A('yogur','Yogur natural','ud',4,1.1,'L',['lactosa']);
+A('quesoR','Queso rallado','g',200,2.2,'L',['lactosa']);
+A('quesoL','Queso en lonchas','g',200,2.5,'L',['lactosa']);
+A('huevos','Huevos','ud',12,3.2,'L',['huevo']);
+A('pan','Barra de pan','ud',1,0.65,'S',['gluten']);
+A('tortillas','Tortillas de trigo (wraps)','ud',6,1.7,'S',['gluten']);
+A('pasta','Pasta','g',500,1.1,'S',['gluten']);
+A('arroz','Arroz','g',1000,1.7,'S');
+A('avena','Copos de avena','g',500,1.3,'S',['gluten']);
+A('cerealM','Cereales de maíz sin gluten','g',375,2.6,'S');
+A('lentejas','Lentejas','g',500,1.6,'D',['legumbres']);
+A('garbanzos','Garbanzos cocidos (bote)','g',400,1.05,'D',['legumbres']);
+A('alubias','Alubias cocidas (bote)','g',400,1.05,'D',['legumbres']);
+A('hummus','Hummus','g',250,1.9,'D',['legumbres','sesamo']);
+A('tomatefrito','Tomate frito','g',400,1.2,'D');
+A('maiz','Maíz dulce (lata)','ud',3,1.9,'D');
+A('caldo','Caldo de pollo','ml',1000,1.25,'D',['apio']);
+A('miel','Miel','g',300,3.5,'D');
+A('cacao','Cacao puro en polvo','g',250,3.2,'D');
+A('mermelada','Mermelada','g',350,1.8,'D');
+A('cacahuete','Crema de cacahuete','g',350,2.9,'D',['cacahuete']);
+A('nueces','Nueces','g',200,3.2,'D',['frutos_secos']);
+A('almendras','Almendras','g',200,2.8,'D',['frutos_secos']);
+A('soja','Salsa de soja','ml',150,1.7,'D',['soja','gluten']);
+A('bebidaArroz','Bebida de arroz','ml',1000,1.5,'D');
+A('aceite','Aceite de oliva','ml',1000,8.9,'D',[],true);
+A('sal','Sal','g',1000,0.5,'D',[],true);
+A('pimenton','Pimentón dulce','g',75,1.3,'D',[],true);
+A('vinagre','Vinagre','ml',500,0.95,'D',[],true);
+A('oregano','Orégano','g',20,1.1,'D',[],true);
+
+const TOAST={
+  horno:'Tuesta el pan en el horno a 200 °C (calor arriba) unos 4 min.',
+  airfryer:'Tuesta el pan 3 min a 200 °C en el air fryer.',
+  placa:'Tuesta el pan en una sartén seca, 2 min por cada lado.',
+  none:'Corta el pan en rebanadas (sin tostar).'
+};
+const E=(ks,s)=>Object.fromEntries(ks.map(k=>[k,s]));
+const T4=['horno','airfryer','placa','none'];
+const PORR=(liq)=>({
+  placa:['Pon la avena y '+liq+' en un cazo a fuego medio.','Remueve 5 min hasta que espese.','Sirve con el plátano en rodajas y la miel.'],
+  microondas:['Mezcla la avena y '+liq+' en un bol grande apto para microondas.','Calienta 2 min 30 s, removiendo a la mitad.','Añade el plátano en rodajas y la miel.']
+});
+const FRUIT=['Lava y trocea la fruta.','Mézclala en un bol y sírvela enseguida.'];
+const CREMA=(main)=>({
+  placa:['Pela y trocea '+main+', la patata y la cebolla.','Cuece todo 20 min con agua justo para cubrir y la sal.','Añade el aceite y tritura con batidora, o aplasta con un tenedor.'],
+  microondas:['Pela y trocea '+main+', la patata y la cebolla; ponlo en un bol tapado con 150 ml de agua y la sal.','Cocina 10-12 min a máxima potencia, hasta que esté blando.','Añade el aceite y tritura con batidora, o aplasta con un tenedor.']
+});
+
+const RECIPES=[
+/* ---------- DESAYUNOS ---------- */
+{id:'d1',n:'Tostadas con tomate y aceite',m:['d'],t:5,ing:[['pan',.5],['tomate',80],['aceite',8],['sal',1]],
+  me:E(T4,['$T','Ralla o aplasta el tomate y extiéndelo sobre el pan.','Aliña con el aceite y la sal.'])},
+{id:'d2',n:'Tostada de jamón cocido y queso',m:['d'],t:6,ing:[['pan',.5],['jamon',40],['quesoL',25]],
+  me:{horno:['Pon el jamón y el queso sobre el pan.','Gratina en el horno a 200 °C unos 5 min, hasta que el queso se funda.'],
+      airfryer:['Monta la tostada con el jamón y el queso.','Cocina 3-4 min a 190 °C.'],
+      placa:['Haz un sándwich con el pan, el jamón y el queso.','Dóralo en una sartén sin aceite 2 min por lado, aplastándolo un poco.'],
+      microondas:['Monta la tostada con el jamón y el queso.','Calienta 25 s en el microondas, hasta que el queso se funda.'],
+      none:['Monta un bocadillo con el pan, el jamón y el queso.']}},
+{id:'d3',n:'Yogur con avena y mandarina',m:['d'],t:3,ing:[['yogur',1],['avena',30],['miel',8],['mandarina',1]],
+  me:{none:['Vierte el yogur en un cuenco.','Añade la avena y la miel.','Pela la mandarina, separa los gajos y ponlos encima.']}},
+{id:'d4',n:'Yogur con manzana y nueces',m:['d'],t:3,ing:[['yogur',1],['manzana',.5],['nueces',15],['miel',8]],
+  me:{none:['Vierte el yogur en un cuenco.','Pica la manzana y las nueces y añádelas.','Termina con un hilo de miel.']}},
+{id:'d5',n:'Porridge de avena con leche y plátano',m:['d'],t:7,ing:[['avena',40],['leche',200],['platano',.5],['miel',8]],me:PORR('la leche')},
+{id:'d6',n:'Porridge de avena con bebida de arroz',m:['d'],t:7,ing:[['avena',40],['bebidaArroz',200],['platano',.5],['miel',8]],me:PORR('la bebida de arroz')},
+{id:'d7',n:'Cereales de maíz con leche',m:['d'],t:2,ing:[['cerealM',40],['leche',200]],
+  me:{none:['Sirve los cereales en un bol.','Añade la leche fría y toma enseguida.']}},
+{id:'d8',n:'Cereales de maíz con bebida de arroz y plátano',m:['d'],t:3,ing:[['cerealM',40],['bebidaArroz',200],['platano',.5]],
+  me:{none:['Sirve los cereales en un bol.','Añade la bebida de arroz fría y el plátano en rodajas.']}},
+{id:'d9',n:'Huevos revueltos con tostada',m:['d'],t:6,ing:[['huevos',2],['pan',.5],['aceite',5],['sal',1]],
+  me:{placa:['Tuesta el pan en una sartén seca y resérvalo.','Calienta el aceite, añade los huevos batidos con sal y remueve 1-2 min.','Sirve los huevos sobre la tostada.'],
+      microondas:['Bate los huevos con la sal en un bol apto para microondas.','Cocina 40 s, remueve y cocina otros 30-40 s.','Sirve con el pan.']}},
+{id:'d10',n:'Tortilla francesa con pan',m:['d'],t:5,ing:[['huevos',2],['pan',.5],['aceite',5],['sal',1]],
+  me:{placa:['Bate los huevos con la sal.','Calienta el aceite en una sartén y vierte el huevo.','Cuaja 1 min, dobla la tortilla y sirve con el pan.'],
+      microondas:['Bate los huevos con la sal.','Engrasa un bol con el aceite, vierte el huevo y cocina 1 min 15 s.','Sirve con el pan.']}},
+{id:'d11',n:'Tostada con crema de cacahuete y plátano',m:['d'],t:4,ing:[['pan',.5],['cacahuete',20],['platano',.5]],
+  me:E(T4,['$T','Unta la crema de cacahuete.','Coloca el plátano en rodajas encima.'])},
+{id:'d12',n:'Tostada de aguacate y tomate',m:['d'],t:5,ing:[['pan',.5],['aguacate',.5],['tomate',40],['aceite',5],['sal',1]],
+  me:E(T4,['$T','Aplasta el aguacate con un tenedor y sal, y extiéndelo sobre el pan.','Añade rodajas de tomate y un hilo de aceite.'])},
+{id:'d13',n:'Pan con mermelada y mandarina',m:['d'],t:3,ing:[['pan',.5],['mermelada',20],['mandarina',1]],
+  me:E(T4,['$T','Unta la mermelada.','Sirve con la mandarina pelada.'])},
+{id:'d14',n:'Batido de plátano y cacao',m:['d'],t:3,ing:[['platano',1],['leche',250],['cacao',8]],
+  me:{none:['Machaca el plátano con un tenedor (o usa la batidora si tienes).','Mezcla con la leche fría y el cacao hasta que no queden grumos.']}},
+{id:'d15',n:'Batido de plátano y cacao con bebida de arroz',m:['d'],t:3,ing:[['platano',1],['bebidaArroz',250],['cacao',8]],
+  me:{none:['Machaca el plátano con un tenedor (o usa la batidora si tienes).','Mezcla con la bebida de arroz fría y el cacao hasta que no queden grumos.']}},
+{id:'d16',n:'Tortitas de plátano y huevo',m:['d'],t:10,ing:[['platano',1],['huevos',2],['aceite',3],['miel',8]],
+  me:{placa:['Machaca el plátano y mézclalo con los huevos batidos.','Cocina cucharadas de masa en una sartén con una gota de aceite, 1-2 min por lado.','Sirve con un hilo de miel.']}},
+{id:'d17',n:'Manzana asada con miel',m:['d'],t:15,ing:[['manzana',1],['miel',10]],
+  me:{horno:['Quita el corazón de la manzana y ponla en una fuente.','Hornea a 180 °C unos 25 min.','Sírvela con la miel por encima.'],
+      airfryer:['Quita el corazón de la manzana.','Cocínala 15 min a 180 °C.','Sírvela con la miel por encima.'],
+      microondas:['Quita el corazón de la manzana y ponla en un plato.','Cocina 3-4 min, tapada, hasta que esté tierna.','Sírvela con la miel por encima.']}},
+{id:'d18',n:'Macedonia de fruta',m:['d'],t:5,ing:[['manzana',1],['platano',.5],['mandarina',1]],me:{none:FRUIT}},
+{id:'d19',n:'Fruta con almendras',m:['d'],t:3,ing:[['manzana',1],['mandarina',1],['almendras',15]],
+  me:{none:['Trocea la manzana y pela la mandarina.','Sírvelas con las almendras.']}},
+
+/* ---------- COMIDAS Y CENAS ---------- */
+{id:'c1',n:'Macarrones con carne y tomate',m:['c'],t:25,ing:[['pasta',90],['picada',100],['tomatefrito',100],['cebolla',40],['aceite',8],['sal',1]],
+  me:{placa:['Cuece la pasta en agua con sal 9-10 min.','Sofríe la cebolla picada en el aceite 4 min y dora la carne picada.','Añade el tomate frito y cocina 5 min.','Escurre la pasta y mézclala con la salsa.']}},
+{id:'c2',n:'Pasta con tomate y atún',m:['c','x'],t:20,ing:[['pasta',90],['atun',.5],['tomatefrito',100],['ajo',1],['aceite',5],['sal',1]],
+  me:{placa:['Cuece la pasta en agua con sal 9-10 min.','Dora el ajo laminado en el aceite y añade el tomate frito 3 min.','Mezcla con el atún escurrido y la pasta.'],
+      microondas:['Pon la pasta en un bol grande con agua que la cubra 2 cm y la sal.','Cocina el tiempo del paquete más 3 min, removiendo a la mitad. Escurre.','Calienta el tomate frito 1 min y mézclalo con el atún y la pasta.']}},
+{id:'c3',n:'Arroz con pollo y verduras',m:['c'],t:35,ing:[['arroz',80],['pechuga',120],['pimiento',50],['cebolla',40],['zanahoria',40],['aceite',10],['sal',1]],
+  me:{placa:['Corta el pollo en dados y dóralo 5 min en una cazuela con el aceite.','Añade cebolla, pimiento y zanahoria picados y sofríe 5 min.','Agrega el arroz, el doble de agua con sal y cocina 18 min a fuego medio-bajo.','Deja reposar 3 min tapado.']}},
+{id:'c4',n:'Lentejas estofadas con verduras',m:['c'],t:45,ing:[['lentejas',70],['zanahoria',40],['patata',80],['cebolla',30],['pimenton',2],['aceite',8],['sal',1]],
+  me:{placa:['Sofríe la cebolla y la zanahoria troceadas con el aceite 5 min.','Añade el pimentón, las lentejas, la patata en dados y agua que cubra tres dedos.','Cuece 30-35 min a fuego medio, hasta que estén tiernas.','Rectifica de sal.']}},
+{id:'c5',n:'Garbanzos con espinacas',m:['c','x'],t:15,ing:[['garbanzos',150],['espinacas',80],['ajo',1],['pimenton',2],['aceite',8],['sal',1]],
+  me:{placa:['Dora el ajo laminado en el aceite y añade el pimentón.','Incorpora las espinacas y saltea 2 min.','Añade los garbanzos escurridos y cocina 5 min más.'],
+      microondas:['Mezcla en un bol los garbanzos escurridos, las espinacas, el ajo picado, el pimentón, el aceite y la sal.','Tapa y cocina 4 min, remueve y 1 min más.']}},
+{id:'c6',n:'Pollo al horno con patatas',m:['c'],t:55,ing:[['muslos',220],['patata',200],['cebolla',40],['aceite',12],['pimenton',2],['sal',2]],
+  me:{horno:['Precalienta el horno a 200 °C.','Pon las patatas en rodajas y la cebolla en una bandeja y aliña con aceite, sal y pimentón.','Coloca encima el pollo sazonado.','Hornea 45-50 min, dando la vuelta al pollo a la mitad.'],
+      airfryer:['Corta las patatas en gajos y aliña con aceite, sal y pimentón.','Cocínalas 10 min a 190 °C.','Añade el pollo sazonado y cocina 20 min más, girando a la mitad.']}},
+{id:'c7',n:'Pechuga a la plancha con ensalada',m:['c','x'],t:20,ing:[['pechuga',150],['lechuga',60],['tomate',80],['aceite',10],['vinagre',3],['sal',1]],
+  me:{placa:['Sazona la pechuga con sal.','Dórala en una sartén con una gota de aceite, 5-6 min por lado.','Mezcla la ensalada y el tomate; aliña con aceite, vinagre y sal.','Sirve la pechuga en láminas sobre la ensalada.'],
+      airfryer:['Sazona la pechuga con sal y una gota de aceite.','Cocina 12 min a 180 °C, girando a la mitad.','Aliña la ensalada con el tomate, el aceite, el vinagre y la sal.','Sirve la pechuga en láminas sobre la ensalada.'],
+      horno:['Precalienta a 200 °C y hornea la pechuga sazonada 18-20 min.','Aliña la ensalada con el tomate, el aceite, el vinagre y la sal.','Sirve la pechuga en láminas sobre la ensalada.']}},
+{id:'c8',n:'Hamburguesas caseras con patatas',m:['c','x'],t:25,ing:[['picada',150],['cebolla',20],['patata',200],['aceite',10],['sal',2]],
+  me:{airfryer:['Mezcla la carne con la cebolla muy picada y 1 g de sal; forma hamburguesas.','Corta las patatas en bastones y aliña con aceite y sal.','Cocina las patatas 15 min a 200 °C y añade las hamburguesas los últimos 10 min.'],
+      placa:['Mezcla la carne con la cebolla muy picada y 1 g de sal; forma hamburguesas.','Fríe las patatas en bastones con el aceite a fuego medio, 12-15 min.','Haz las hamburguesas a la plancha, 4 min por lado.'],
+      horno:['Precalienta a 220 °C.','Hornea las patatas en bastones con aceite y sal 25 min.','Forma las hamburguesas con la carne y la cebolla picada y hornéalas los últimos 12 min.']}},
+{id:'c9',n:'Salmón con verduras al horno',m:['c','x'],t:25,ing:[['salmon',150],['calabacin',100],['zanahoria',50],['aceite',10],['limon',.25],['sal',1]],
+  me:{horno:['Precalienta a 200 °C.','Pon las verduras en rodajas en una bandeja con aceite y sal; hornea 10 min.','Añade el salmón sazonado y hornea 12 min más.','Sirve con unas gotas de limón.'],
+      airfryer:['Corta las verduras en rodajas finas con aceite y sal; cocina 8 min a 190 °C.','Añade el salmón sazonado y cocina 8-10 min más a 180 °C.','Sirve con unas gotas de limón.']}},
+{id:'c10',n:'Merluza con patatas y ajo',m:['c','x'],t:25,ing:[['merluza',180],['patata',150],['ajo',2],['aceite',12],['limon',.25],['sal',1]],
+  me:{placa:['Cuece las patatas en rodajas 12 min y escúrrelas.','Dora el ajo laminado en el aceite y resérvalo.','Cocina la merluza sazonada en la misma sartén, 3-4 min por lado.','Sirve con las patatas, el ajo y unas gotas de limón.'],
+      airfryer:['Aliña las patatas en rodajas con aceite y sal; cocina 12 min a 200 °C.','Añade la merluza sazonada y cocina 8 min a 180 °C.','Sirve con el ajo picado, el aceite y unas gotas de limón.'],
+      horno:['Precalienta a 200 °C.','Hornea las patatas en rodajas con aceite y sal 15 min.','Añade la merluza sazonada con el ajo picado y hornea 12 min más.','Sirve con unas gotas de limón.']}},
+{id:'c11',n:'Tortilla de patata con ensalada',m:['c','x'],t:30,ing:[['huevos',2],['patata',200],['cebolla',40],['aceite',25],['lechuga',50],['tomate',50],['sal',1]],
+  me:{placa:['Pela y corta la patata en láminas finas y la cebolla en tiras.','Pocha ambas en el aceite a fuego medio 15 min, removiendo.','Mezcla con los huevos batidos y la sal.','Cuaja en la sartén 3 min por lado y sirve con la ensalada.'],
+      microondas:['Corta la patata en láminas finas con la cebolla y el aceite en un plato hondo; cocina tapado 8 min, removiendo a la mitad.','Mezcla con los huevos batidos y la sal.','Cocina 4-5 min a potencia media hasta que cuaje y sirve con la ensalada.']}},
+{id:'c12',n:'Crema de calabacín',m:['c','x'],t:25,ing:[['calabacin',200],['patata',100],['cebolla',40],['aceite',8],['sal',1]],me:CREMA('el calabacín')},
+{id:'c13',n:'Crema de zanahoria',m:['c','x'],t:25,ing:[['zanahoria',200],['patata',100],['cebolla',40],['aceite',8],['sal',1]],me:CREMA('la zanahoria')},
+{id:'c14',n:'Pizza rápida en tortilla',m:['c','x'],t:12,ing:[['tortillas',2],['tomatefrito',60],['quesoR',40],['jamon',30],['oregano',1]],
+  me:{horno:['Precalienta a 200 °C.','Extiende el tomate sobre las tortillas, añade el jamón, el queso y el orégano.','Hornea 8-10 min, hasta que el queso gratine.'],
+      airfryer:['Extiende el tomate sobre las tortillas, añade el jamón, el queso y el orégano.','Cocina 5 min a 190 °C, de una en una.'],
+      placa:['Extiende el tomate sobre las tortillas y añade el jamón, el queso y el orégano.','Cocina en una sartén tapada a fuego bajo 5 min, hasta que el queso se funda.']}},
+{id:'c15',n:'Wrap de pollo, tomate y hummus',m:['c','x'],t:15,ing:[['tortillas',2],['pechuga',100],['hummus',40],['lechuga',30],['tomate',40],['aceite',5],['sal',1]],
+  me:{placa:['Corta la pechuga en tiras, sazónala y dórala 5 min con el aceite.','Unta las tortillas con el hummus.','Rellena con el pollo, la lechuga y el tomate, y enrolla.'],
+      airfryer:['Corta la pechuga en tiras, sazónala con aceite y cocina 10 min a 190 °C.','Unta las tortillas con el hummus.','Rellena con el pollo, la lechuga y el tomate, y enrolla.']}},
+{id:'c16',n:'Wrap de atún y maíz',m:['c','x'],t:8,ing:[['tortillas',2],['atun',.5],['maiz',.25],['lechuga',30],['tomate',40]],
+  me:{none:['Escurre el atún y mézclalo con el maíz y el tomate picado.','Rellena las tortillas con la lechuga y la mezcla.','Enrolla bien y corta por la mitad.']}},
+{id:'c17',n:'Ensalada de pasta con atún',m:['c','x'],t:20,ing:[['pasta',80],['atun',.5],['tomate',80],['maiz',.25],['aceite',8],['vinagre',3],['sal',1]],
+  me:{placa:['Cuece la pasta 9-10 min, escúrrela y enfríala con agua fría.','Mézclala con el atún, el tomate troceado y el maíz.','Aliña con aceite, vinagre y sal.']}},
+{id:'c18',n:'Ensalada de arroz con atún y huevo',m:['c','x'],t:25,ing:[['arroz',70],['atun',.5],['huevos',1],['tomate',60],['maiz',.25],['aceite',8],['sal',1]],
+  me:{placa:['Cuece el arroz 12 min, escúrrelo y enfríalo.','Cuece el huevo 10 min, pélalo y trocéalo.','Mezcla todo con el atún, el tomate y el maíz y aliña con aceite y sal.']}},
+{id:'c19',n:'Pollo con verduras salteadas y arroz',m:['c'],t:30,ing:[['pechuga',130],['arroz',70],['calabacin',60],['pimiento',50],['aceite',10],['pimenton',1],['sal',1]],
+  me:{placa:['Cuece el arroz 12 min y escúrrelo.','Dora el pollo en dados con el aceite, la sal y el pimentón, 6 min.','Añade el calabacín y el pimiento en tiras y saltea 6 min.','Mezcla con el arroz.']}},
+{id:'c20',n:'Estofado de pollo con patatas',m:['c'],t:50,ing:[['muslos',220],['patata',200],['zanahoria',50],['cebolla',40],['caldo',150],['aceite',8],['pimenton',2],['sal',1]],
+  me:{placa:['Dora el pollo salpimentado en una cazuela con el aceite.','Añade la cebolla y la zanahoria troceadas y sofríe 5 min.','Agrega las patatas en trozos, el pimentón y el caldo con agua hasta cubrir.','Cuece tapado 30 min.']}},
+{id:'c21',n:'Guiso de alubias con verduras',m:['c','x'],t:25,ing:[['alubias',150],['zanahoria',40],['patata',80],['cebolla',40],['pimenton',2],['aceite',8],['sal',1]],
+  me:{placa:['Sofríe la cebolla y la zanahoria troceadas con el aceite 5 min.','Añade el pimentón, la patata en dados y agua que cubra; cuece 12 min.','Incorpora las alubias escurridas y cuece 8 min más.'],
+      microondas:['Pon la zanahoria, la patata y la cebolla en dados en un bol con el aceite, la sal y el pimentón y 100 ml de agua; tapa y cocina 8 min.','Añade las alubias escurridas y cocina 3 min más.']}},
+{id:'c22',n:'Arroz con gambas y champiñones',m:['c','x'],t:25,ing:[['champi',80],['gambas',80],['arroz',70],['ajo',1],['aceite',8],['sal',1]],
+  me:{placa:['Cuece el arroz 12 min y escúrrelo.','Dora el ajo laminado y los champiñones en el aceite 4 min.','Añade las gambas descongeladas y cocina 3 min.','Mezcla con el arroz y rectifica de sal.']}},
+{id:'c23',n:'Lomo con pimientos y patatas',m:['c'],t:30,ing:[['lomo',150],['pimiento',100],['patata',150],['aceite',12],['sal',1]],
+  me:{placa:['Corta las patatas en rodajas finas y fríelas con la mitad del aceite 12 min.','Saltea el pimiento en tiras en la misma sartén 5 min y resérvalo.','Dora el lomo sazonado 3-4 min por lado.','Sirve todo junto.'],
+      airfryer:['Aliña las patatas en rodajas y el pimiento en tiras con aceite y sal.','Cocina 12 min a 200 °C.','Añade el lomo sazonado y cocina 8 min más, girándolo.'],
+      horno:['Precalienta a 200 °C.','Hornea las patatas y el pimiento aliñados con aceite y sal 20 min.','Añade el lomo sazonado y hornea 15 min más.']}},
+{id:'c24',n:'Pasta con brócoli y queso',m:['c','x'],t:20,ing:[['pasta',85],['brocoli',100],['quesoR',20],['ajo',1],['aceite',8],['sal',1]],
+  me:{placa:['Cuece la pasta y el brócoli troceado juntos en agua con sal, 9 min.','Escurre; dora el ajo laminado en el aceite 1 min.','Mezcla la pasta y el brócoli con el ajo y espolvorea el queso.']}},
+{id:'c25',n:'Calabacines rellenos de carne',m:['c','x'],t:40,ing:[['calabacin',250],['picada',100],['tomatefrito',60],['quesoR',20],['cebolla',30],['sal',1]],
+  me:{horno:['Precalienta a 200 °C.','Parte los calabacines por la mitad y vacíalos con una cuchara.','Mezcla la carne cruda con la pulpa, la cebolla picada, el tomate y la sal; rellena.','Hornea 30 min, con el queso por encima los últimos 5.'],
+      airfryer:['Parte los calabacines por la mitad y vacíalos con una cuchara.','Mezcla la carne cruda con la pulpa, la cebolla picada, el tomate y la sal; rellena.','Cocina 20 min a 180 °C, con el queso por encima los últimos 4.']}},
+{id:'c26',n:'Pollo con verduras al microondas',m:['c','x'],t:15,ing:[['pechuga',130],['calabacin',80],['zanahoria',50],['aceite',8],['sal',1]],
+  me:{microondas:['Corta el pollo en dados y las verduras en rodajas finas.','Ponlo todo en un recipiente apto con el aceite, la sal y 2 cucharadas de agua; tapa.','Cocina 4 min, remueve y cocina 4 min más. Comprueba que el pollo no quede rosado por dentro.']}},
+{id:'c27',n:'Patata rellena de atún',m:['c','x'],t:30,ing:[['patata',250],['atun',.5],['tomate',60],['aceite',8],['sal',1]],
+  me:{microondas:['Lava y pincha la patata; cocina 8-10 min, dándole la vuelta a la mitad.','Ábrela y rellénala con el atún, el tomate troceado, el aceite y la sal.'],
+      airfryer:['Lava y pincha la patata; cocina 25 min a 200 °C.','Ábrela y rellénala con el atún, el tomate troceado, el aceite y la sal.'],
+      horno:['Lava y pincha la patata; hornea 50 min a 200 °C.','Ábrela y rellénala con el atún, el tomate troceado, el aceite y la sal.']}},
+{id:'c28',n:'Ensalada de garbanzos',m:['c','x'],t:10,ing:[['garbanzos',150],['tomate',80],['pepino',.5],['cebolla',20],['aceite',8],['vinagre',3],['sal',1]],
+  me:{none:['Escurre y enjuaga los garbanzos.','Trocea el tomate, el pepino y la cebolla muy fina.','Mezcla todo y aliña con aceite, vinagre y sal.']}},
+{id:'c29',n:'Arroz tres delicias',m:['c','x'],t:25,ing:[['arroz',70],['huevos',1],['jamon',30],['maiz',.25],['soja',10],['aceite',6]],
+  me:{placa:['Cuece el arroz 12 min, escúrrelo y déjalo templar.','Haz una tortilla fina con el huevo y córtala en tiras.','Saltea el arroz con el jamón en dados, el maíz y la tortilla 3 min.','Añade la salsa de soja y remueve.']}},
+{id:'c30',n:'Pollo al ajillo con ensalada',m:['c','x'],t:20,ing:[['pechuga',150],['ajo',3],['aceite',15],['lechuga',40],['tomate',40],['sal',1]],
+  me:{placa:['Corta la pechuga en dados y sazónala.','Dora el ajo laminado en el aceite y retíralo.','Cocina el pollo 8 min en ese aceite y devuelve el ajo.','Sirve con la ensalada y el tomate.'],
+      airfryer:['Mezcla el pollo en dados con el ajo picado, el aceite y la sal.','Cocina 12 min a 190 °C, removiendo a la mitad.','Sirve con la ensalada y el tomate.']}},
+
+/* ---------- CENAS LIGERAS ---------- */
+{id:'x1',n:'Tortilla francesa con ensalada',m:['x'],t:10,ing:[['huevos',2],['lechuga',50],['tomate',60],['aceite',8],['sal',1]],
+  me:{placa:['Bate los huevos con la mitad de la sal.','Cuaja la tortilla en una sartén con una gota de aceite.','Aliña la ensalada con el tomate, el resto del aceite y la sal.'],
+      microondas:['Bate los huevos con la mitad de la sal y cocina en un bol engrasado 1 min 15 s.','Aliña la ensalada con el tomate, el resto del aceite y la sal.']}},
+{id:'x2',n:'Sándwich mixto con ensalada',m:['x'],t:10,ing:[['pan',.5],['jamon',40],['quesoL',40],['tomate',50],['lechuga',30]],
+  me:{placa:['Monta el sándwich con el pan, el jamón y el queso.','Dóralo en una sartén sin aceite 2 min por lado.','Sirve con la ensalada y el tomate.'],
+      airfryer:['Monta el sándwich con el pan, el jamón y el queso.','Cocina 4 min a 190 °C.','Sirve con la ensalada y el tomate.'],
+      horno:['Monta el sándwich con el pan, el jamón y el queso.','Hornea 6 min a 200 °C.','Sirve con la ensalada y el tomate.'],
+      microondas:['Monta el sándwich con el pan, el jamón y el queso.','Calienta 30 s en el microondas.','Sirve con la ensalada y el tomate.']}},
+{id:'x3',n:'Sopa de fideos con pollo',m:['x'],t:20,ing:[['pasta',50],['pechuga',80],['zanahoria',40],['caldo',300],['sal',1]],
+  me:{placa:['Calienta el caldo con un poco de agua y la zanahoria en dados 8 min.','Añade el pollo en dados pequeños y cocina 5 min.','Incorpora la pasta y cuece el tiempo del paquete.']}},
+{id:'x4',n:'Revuelto de espinacas y champiñones',m:['x'],t:12,ing:[['huevos',2],['espinacas',80],['champi',60],['aceite',6],['sal',1]],
+  me:{placa:['Saltea los champiñones laminados en el aceite 4 min.','Añade las espinacas 2 min.','Incorpora los huevos batidos con sal y remueve hasta que cuajen.'],
+      microondas:['Pon los champiñones laminados y las espinacas con el aceite en un bol tapado; cocina 3 min.','Añade los huevos batidos con sal, cocina 1 min, remueve y 40 s más.']}},
+{id:'x5',n:'Ensalada de atún',m:['x'],t:8,ing:[['lechuga',60],['tomate',80],['atun',.5],['maiz',.25],['pepino',.5],['aceite',8],['vinagre',3],['sal',1]],
+  me:{none:['Lava y trocea la lechuga, el tomate y el pepino.','Añade el atún escurrido y el maíz.','Aliña con aceite, vinagre y sal.']}},
+{id:'x6',n:'Quesadillas de jamón y queso',m:['x'],t:10,ing:[['tortillas',2],['quesoR',40],['jamon',30]],
+  me:{placa:['Reparte el queso y el jamón sobre una tortilla y tapa con la otra.','Dora en una sartén sin aceite 2 min por lado.','Corta en triángulos.'],
+      airfryer:['Reparte el queso y el jamón sobre una tortilla y tapa con la otra.','Cocina 4 min a 190 °C.','Corta en triángulos.'],
+      horno:['Reparte el queso y el jamón sobre una tortilla y tapa con la otra.','Hornea 8 min a 200 °C.','Corta en triángulos.'],
+      microondas:['Reparte el queso y el jamón sobre una tortilla y tapa con la otra.','Calienta 40 s hasta que el queso se funda.','Corta en triángulos.']}},
+{id:'x7',n:'Salmón con arroz y calabacín',m:['x'],t:25,ing:[['salmon',130],['arroz',60],['calabacin',50],['aceite',8],['sal',1]],
+  me:{placa:['Cuece el arroz 12 min y escúrrelo.','Dora el calabacín en rodajas en el aceite 4 min y resérvalo.','Cocina el salmón sazonado 4 min por lado en la misma sartén.','Sirve todo junto.']}},
+{id:'x8',n:'Gambas al ajillo con pan',m:['x'],t:12,ing:[['gambas',120],['ajo',3],['aceite',20],['pan',.5],['sal',1]],
+  me:{placa:['Dora el ajo laminado en el aceite a fuego suave.','Añade las gambas descongeladas y sal; cocina 3 min.','Sirve con el pan para mojar.']}},
+{id:'x9',n:'Pisto con huevo',m:['x'],t:25,ing:[['calabacin',100],['pimiento',80],['cebolla',40],['tomatefrito',80],['huevos',1],['aceite',8],['sal',1]],
+  me:{placa:['Sofríe la cebolla, el pimiento y el calabacín picados en el aceite 10 min.','Añade el tomate frito y cocina 5 min.','Casca el huevo encima, tapa y cocina 3 min.'],
+      microondas:['Pon las verduras picadas con el aceite y la sal en un bol tapado; cocina 6 min.','Añade el tomate frito y cocina 2 min.','Casca el huevo encima y cocina 1 min a media potencia.']}},
+{id:'x10',n:'Berenjena asada con tomate',m:['x'],t:30,ing:[['berenjena',200],['tomatefrito',60],['aceite',10],['oregano',1],['sal',1]],
+  me:{horno:['Precalienta a 200 °C.','Corta la berenjena en rodajas, aliña con aceite y sal y hornea 20 min.','Cubre con el tomate y el orégano y hornea 5 min más.'],
+      airfryer:['Corta la berenjena en rodajas, aliña con aceite y sal y cocina 12 min a 190 °C.','Cubre con el tomate y el orégano y cocina 3 min más.']}},
+{id:'x11',n:'Ensalada templada de pollo',m:['x'],t:15,ing:[['pechuga',100],['lechuga',60],['tomate',60],['manzana',.25],['aceite',8],['vinagre',3],['sal',1]],
+  me:{placa:['Corta el pollo en tiras, sazónalo y dóralo 5 min con una parte del aceite.','Monta la ensalada con la lechuga, el tomate y la manzana en cuñas.','Añade el pollo caliente y aliña con aceite, vinagre y sal.'],
+      airfryer:['Corta el pollo en tiras, sazónalo con un poco de aceite y cocina 8 min a 190 °C.','Monta la ensalada con la lechuga, el tomate y la manzana en cuñas.','Añade el pollo caliente y aliña con aceite, vinagre y sal.']}},
+{id:'x12',n:'Tosta de aguacate y atún',m:['x'],t:8,ing:[['pan',.5],['aguacate',.5],['atun',.5],['tomate',40],['sal',1]],
+  me:E(T4,['$T','Aplasta el aguacate con sal y extiéndelo sobre el pan.','Añade el atún escurrido y el tomate en rodajas.'])}
+];
+for(const r of RECIPES){ r.al=[...new Set(r.ing.flatMap(([id])=>ING[id].a))]; }
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const portions=cfg=>cfg.adults+0.6*cfg.children;
+const activeMeals=cfg=>Object.keys(MEALS).filter(m=>cfg.meals[m]);
+function methodFor(r,eq){for(const k of Object.keys(r.me)){if(k==='none'||eq[k])return k}return null}
+function extraTerms(cfg){return (cfg.extra||'').split(/[,;\n]+/).map(t=>norm(t.trim()).replace(/s$/,'')).filter(t=>t.length>=3)}
+function eligible(cfg){
+  const terms=extraTerms(cfg),out={d:[],c:[],x:[]};
+  for(const r of RECIPES){
+    if(!methodFor(r,cfg.eq))continue;
+    if(r.al.some(a=>cfg.allergens.includes(a)))continue;
+    if(terms.length){const hay=norm(r.n+' '+r.ing.map(([id])=>ING[id].n).join(' '));if(terms.some(t=>hay.includes(t)))continue}
+    for(const m of r.m)out[m].push(r);
+  }
+  return out;
+}
+function unitCost(r,cfg){return r.ing.reduce((s,[id,q])=>{const g=ING[id];return s+((cfg.pantry&&g.h)?0:q*g.c/g.p)},0)}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function planOnce(cfg,pool,rnd,bias){
+  const act=activeMeals(cfg),queues={},last={};
+  for(const m of act){
+    const list=pool[m];if(!list.length)continue;
+    const sorted=[...list].sort((a,b)=>unitCost(a,cfg)-unitCost(b,cfg));
+    const rank=new Map(sorted.map((r,i)=>[r.id,list.length>1?i/(list.length-1):0]));
+    const items=list.map(r=>({r,k:rnd()*(1-bias)+rank.get(r.id)*bias})).sort((a,b)=>a.k-b.k).map(o=>o.r);
+    queues[m]={items,i:0};
+  }
+  const take=(m,used)=>{
+    const q=queues[m];
+    for(let n=0;n<q.items.length;n++){
+      const r=q.items[q.i++%q.items.length];
+      if(!used.has(r.id)&&(r.id!==last[m]||q.items.length===1)){last[m]=r.id;return r}
+    }
+    const r=q.items[q.i++%q.items.length];last[m]=r.id;return r;
+  };
+  const days=[];
+  for(let d=0;d<cfg.days;d++){
+    const used=new Set(),slots=[];
+    for(const m of act){
+      if(!queues[m]){slots.push({meal:m,recipe:null,eq:null});continue}
+      const r=take(m,used);used.add(r.id);
+      slots.push({meal:m,recipe:r,eq:methodFor(r,cfg.eq)});
+    }
+    days.push({n:d+1,slots});
+  }
+  return days;
+}
+function shopping(plan,cfg){
+  const P=portions(cfg),tot={};
+  for(const d of plan)for(const s of d.slots)if(s.recipe)for(const [id,q] of s.recipe.ing)tot[id]=(tot[id]||0)+q*P;
+  return Object.entries(tot).map(([id,q])=>{
+    const g=ING[id],packs=Math.max(1,Math.ceil(q/g.p-1e-9)),owned=!!(cfg.pantry&&g.h);
+    return {id,name:g.n,unit:g.u,qty:q,packs,pack:g.p,price:g.c,cat:g.k,owned,base:owned?0:packs*g.c};
+  }).sort((a,b)=>Object.keys(CAT).indexOf(a.cat)-Object.keys(CAT).indexOf(b.cat)||a.name.localeCompare(b.name,'es'));
+}
+const baseTotal=items=>items.reduce((s,i)=>s+i.base,0);
+const storeOf=id=>STORES.find(s=>s.id===id)||STORES[0];
+function generate(cfg){
+  const pool=eligible(cfg),act=activeMeals(cfg),warnings=[];
+  const ratio=storeOf(cfg.store).r,budget=cfg.budget>0?cfg.budget:Infinity;
+  if(!act.length)warnings.push('Elige al menos una comida al día para generar el menú.');
+  for(const m of act){
+    const n=pool[m].length;
+    if(!n)warnings.push('No hay ninguna receta de '+MEALS[m].toLowerCase()+' que encaje con tus utensilios y restricciones. Prueba a quitar alguna restricción o añadir un utensilio.');
+    else if(n<cfg.days)warnings.push('Solo hay '+n+' receta'+(n>1?'s':'')+' de '+MEALS[m].toLowerCase()+' que encajan con tus restricciones, así que se repetirán a lo largo de los '+cfg.days+' días.');
+  }
+  let best=null;
+  for(let a=0;a<60;a++){
+    const rnd=mulberry32(cfg.seed*1009+a+1),bias=a/59;
+    const plan=planOnce(cfg,pool,rnd,bias),items=shopping(plan,cfg),cost=baseTotal(items)*ratio;
+    const variety=new Set(plan.flatMap(d=>d.slots.filter(s=>s.recipe).map(s=>s.recipe.id))).size;
+    const within=cost<=budget+1e-9;
+    const score=within?1e6+variety*100-a:-cost;
+    if(!best||score>best.score)best={plan,items,cost,variety,within,score};
+  }
+  return {plan:best.plan,items:best.items,base:baseTotal(best.items),total:best.cost,within:best.within,warnings,pool};
+}
+
+const nf=(v,d=2)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=v=>nf(Math.round(v*100)/100)+' €';
+function fmtQty(q,u){
+  if(u==='ud'){
+    const x=Math.round(q*4)/4,w=Math.floor(x),f=x-w,sym={0.25:'¼',0.5:'½',0.75:'¾'}[f]||'';
+    return (w||!sym?String(w):'')+sym+' ud';
+  }
+  const big=q>=1000,v=big?q/1000:(q<20?Math.round(q*10)/10:Math.round(q/5)*5);
+  return nf(big?Math.round(v*100)/100:v,big?(Math.abs(v*100-Math.round(v*100))<1e-9&&Math.round(v*100)%10===0?1:2):(v%1?1:0))+' '+(u==='g'?(big?'kg':'g'):(big?'L':'ml'));
+}
+function fmtPack(g){
+  if(g.u==='ud')return g.pack===1?'1 ud':'pack de '+g.pack;
+  return fmtQty(g.pack,g.u);
+}
+/*ENGINE_END*/
+
+/* ---------------- Interfaz ---------------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={adults:2,children:0,meals:{d:true,c:true,x:true},store:'mercadona',eq:{placa:true,airfryer:false,horno:true,microondas:true},days:7,budget:90,allergens:[],extra:'',pantry:false,seed:1};
+const KEY='menu-y-compra.v1';
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(v)?Math.round(v):a));
+const CK={};let R=null,allOpen=false;
+
+const ico=id=>'<svg class="ic" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
+const MEAL_IC={d:'sun',c:'plate',x:'moon'},CAT_IC={V:'leaf',C:'meat',P:'fish',L:'milk',S:'bread',D:'jar'};
+function chips(host,type,name,list,checked,cls,raw){
+  $(host).innerHTML=list.map(([v,l])=>'<label class="chip'+(cls?' '+cls:'')+'"><input type="'+type+'" name="'+name+'" value="'+v+'"'+(checked(v)?' checked':'')+'><span>'+(raw?l:esc(l))+'</span></label>').join('');
+}
+function buildForm(){
+  chips('chipsMeals','checkbox','meal',Object.entries(MEALS).map(([k,l])=>[k,ico(MEAL_IC[k])+l]),v=>S.meals[v],'',true);
+  chips('chipsStore','radio','store',STORES.map(s=>[s.id,'<i class="dot">'+s.n[0]+'</i>'+s.n]),v=>S.store===v,'',true);
+  chips('chipsEq','checkbox','eq',Object.entries(EQS),v=>S.eq[v]);
+  chips('chipsAlg','checkbox','alg',Object.entries(ALG),v=>S.allergens.includes(v),'alg');
+  $('adults').value=S.adults;$('children').value=S.children;$('days').value=S.days;$('budget').value=S.budget||'';
+  $('extra').value=S.extra;$('pantry').checked=S.pantry;
+}
+function readForm(){
+  S.adults=clamp(+$('adults').value,1,12);S.children=clamp(+$('children').value,0,10);S.days=clamp(+$('days').value,1,14);
+  S.budget=Math.max(0,+$('budget').value||0);S.extra=$('extra').value;S.pantry=$('pantry').checked;
+  const f=$('form');
+  S.meals={d:false,c:false,x:false};f.querySelectorAll('input[name=meal]:checked').forEach(i=>S.meals[i.value]=true);
+  S.eq={placa:false,airfryer:false,horno:false,microondas:false};f.querySelectorAll('input[name=eq]:checked').forEach(i=>S.eq[i.value]=true);
+  S.allergens=[...f.querySelectorAll('input[name=alg]:checked')].map(i=>i.value);
+  const st=f.querySelector('input[name=store]:checked');if(st)S.store=st.value;
+}
+let timer;const schedule=()=>{clearTimeout(timer);timer=setTimeout(run,140)};
+const OPEN=new Set();
+function run(){readForm();save();OPEN.clear();R=generate(S);paint()}
+function swapRecipe(di,si){
+  const slot=R.plan[di].slots[si],m=slot.meal,cur=slot.recipe&&slot.recipe.id;
+  const sameDay=new Set(R.plan[di].slots.map(x=>x.recipe&&x.recipe.id));
+  const inPlan=new Set(R.plan.flatMap(d=>d.slots.map(x=>x.recipe&&x.recipe.id)));
+  const others=R.pool[m].filter(r=>r.id!==cur&&!sameDay.has(r.id));
+  const fresh=others.filter(r=>!inPlan.has(r.id)),list=fresh.length?fresh:(others.length?others:R.pool[m].filter(r=>r.id!==cur));
+  if(!list.length)return;
+  const r=list[Math.floor(Math.random()*list.length)];
+  document.querySelectorAll('details.meal[open]').forEach(d=>OPEN.add(d.dataset.key));
+  OPEN.add(di+':'+si);
+  slot.recipe=r;slot.eq=methodFor(r,S.eq);
+  R.items=shopping(R.plan,S);R.base=baseTotal(R.items);R.total=R.base*storeOf(S.store).r;
+  R.within=!(S.budget>0)||R.total<=S.budget+1e-9;
+  paint();
+  const el=document.querySelector('details.meal[data-key="'+di+':'+si+'"] .nm');if(el)el.scrollIntoView({block:'nearest'});
+}
+$('days-out').addEventListener('click',e=>{const b=e.target.closest('[data-swap]');if(!b||b.disabled)return;const [di,si]=b.dataset.swap.split(':').map(Number);swapRecipe(di,si)});
+
+function paint(){
+  const st=storeOf(S.store),heads=S.adults+S.children,act=activeMeals(S).length,meals=S.days*act;
+  $('total').textContent=eur(R.total);
+  {const n=R.items.filter(i=>!i.owned).length,c=$('cartCount');if(c.textContent!==String(n)){c.textContent=n;const w=c.parentNode;w.classList.remove('bump');void w.offsetWidth;w.classList.add('bump')}}$('storeName').textContent='en '+st.n+' · '+S.days+(S.days===1?' día':' días');
+  const hasB=S.budget>0,pct=hasB?Math.min(100,R.total/S.budget*100):0;
+  $('budgetTxt').textContent=hasB?eur(S.budget):'Sin límite';
+  $('bar').className='bar'+(hasB&&!R.within?' over':'');$('barFill').style.width=pct+'%';
+  const cheapest=STORES.map(s=>({s,c:R.base*s.r})).sort((a,b)=>a.c-b.c)[0];
+  let msg='';
+  if(!hasB)msg='Pon un presupuesto para que el menú intente ajustarse a él.';
+  else if(R.within)msg='Dentro del presupuesto. Te sobran '+eur(S.budget-R.total)+'.';
+  else msg='Te pasas '+eur(R.total-S.budget)+'. Es el menú más barato de las 60 combinaciones que he probado. Puedes bajar los días, quitar una comida o marcar que ya tienes lo básico.';
+  if(cheapest.s.id!==st.id&&R.total-cheapest.c>=0.5)msg+=' En '+cheapest.s.n+' saldría '+eur(R.total-cheapest.c)+' más barato.';
+  $('budgetMsg').textContent=msg;
+  $('stats').innerHTML=[
+    ['Comidas',meals,'en '+S.days+(S.days===1?' día':' días')],
+    ['Raciones',nf(meals*portions(S),meals*portions(S)%1?1:0),S.adults+(S.adults===1?' adulto':' adultos')+(S.children?' y '+S.children+(S.children===1?' niño':' niños'):'')],
+    ['Por persona y día',eur(R.total/heads/S.days),''],
+    ['Productos',R.items.filter(i=>!i.owned).length,R.items.some(i=>i.owned)?'+ '+R.items.filter(i=>i.owned).length+' en casa':'distintos']
+  ].map(([k,v,s])=>'<div class="stat"><dt>'+k+'</dt><dd>'+v+(s?' <small>'+esc(s)+'</small>':'')+'</dd></div>').join('');
+  const n=[...R.warnings.map(w=>'<div class="notice">'+esc(w)+'</div>')];
+  if(S.allergens.length||extraTerms(S).length){
+    const l=S.allergens.map(a=>ALG[a].toLowerCase());
+    n.push('<div class="notice info">Recetas sin '+(l.length?l.join(', '):'')+(extraTerms(S).length?(l.length?' ni ':'')+esc(S.extra.trim()):'')+'. Comprueba siempre el etiquetado de cada producto.</div>');
+  }
+  $('notices').innerHTML=n.join('');
+  paintMenu();paintTicket();paintCompare();
+}
+
+function recipeBody(s,di,si){
+  const r=s.recipe,P=portions(S),steps=r.me[s.eq].map(x=>x==='$T'?TOAST[s.eq]:x),can=R.pool[s.meal].length>1;
+  return '<div class="rbody"><div class="rtop"><span class="via">'+EQ_NAME[s.eq]+'</span>'+
+    '<button type="button" class="btn swap" data-swap="'+di+':'+si+'"'+(can?'':' disabled title="No hay otra receta que encaje con tus restricciones"')+'>'+ico('swap')+'Cambiar receta</button></div>'+
+    '<div><h4>Ingredientes para '+S.adults+(S.children?' + '+S.children+' niño'+(S.children>1?'s':''):'')+'</h4><ul>'+
+    r.ing.map(([id,q])=>'<li>'+esc(ING[id].n)+': '+fmtQty(q*P,ING[id].u)+'</li>').join('')+'</ul></div>'+
+    '<div><h4>Preparación</h4><ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div></div>';
+}
+function paintMenu(){
+  $('days-out').innerHTML=R.plan.map((d,di)=>'<article class="day"><h3>Día '+d.n+'</h3>'+d.slots.map((s,si)=>{
+    if(!s.recipe)return '<div class="meal empty"><span class="tag" style="display:block">'+MEALS[s.meal]+'</span>Sin receta disponible con tus restricciones.</div>';
+    return '<details class="meal" data-key="'+di+':'+si+'"'+(allOpen||OPEN.has(di+':'+si)?' open':'')+'><summary><span class="tag">'+ico(MEAL_IC[s.meal])+MEALS[s.meal]+'</span><span class="nm">'+esc(s.recipe.n)+'</span><span class="tm">'+s.recipe.t+' min</span></summary>'+recipeBody(s,di,si)+'</details>';
+  }).join('')+'</article>').join('');
+  $('toggleAll').textContent=allOpen?'Cerrar todas las recetas':'Abrir todas las recetas';
+}
+function paintTicket(){
+  const st=storeOf(S.store);let h='<div class="tt">'+ico('cart')+'<b>MENÚ Y COMPRA</b><span>'+esc(st.n.toUpperCase())+' · '+S.days+(S.days===1?' DÍA':' DÍAS')+' · '+(S.adults+S.children)+' PERS.</span></div>';
+  let cat='';
+  for(const i of R.items){
+    if(i.cat!==cat){cat=i.cat;h+='<h3>'+ico(CAT_IC[cat])+CAT[cat]+'</h3>'}
+    const g=ING[i.id];
+    h+='<div class="tl'+(CK[i.id]?' done':'')+(i.owned?' own':'')+'"><input type="checkbox" data-ck="'+i.id+'"'+(CK[i.id]?' checked':'')+' aria-label="Marcar '+esc(i.name)+'"><div class="n"><b>'+esc(i.name)+'</b><small>'+
+      (i.owned?'ya en casa · necesitas '+fmtQty(i.qty,i.unit):'necesitas '+fmtQty(i.qty,i.unit)+' → '+i.packs+' × '+fmtPack(g))+'</small></div><div class="p">'+(i.owned?'—':eur(i.base*st.r))+'</div></div>';
+  }
+  const own=R.items.filter(i=>i.owned).length;
+  h+='<div class="tot"><div><span>ARTÍCULOS</span><span>'+(R.items.length-own)+'</span></div>'+(own?'<div><span>YA EN CASA</span><span>'+own+'</span></div>':'')+'<div class="big"><span>TOTAL ESTIMADO</span><span>'+eur(R.total)+'</span></div>'+
+    (S.budget>0?'<div><span>PRESUPUESTO</span><span>'+eur(S.budget)+'</span></div>':'')+'<span class="foot">Precios aproximados. Se compran envases enteros, por eso la cantidad comprada es algo mayor que la necesaria.</span></div>';
+  $('ticket').innerHTML=h;
+}
+function paintCompare(){
+  const rows=STORES.map(s=>({s,c:R.base*s.r})).sort((a,b)=>a.c-b.c),max=rows[rows.length-1].c||1,min=rows[0].c;
+  $('cmp').innerHTML=rows.map(({s,c})=>'<div class="cmp-row'+(s.id===S.store?' sel':'')+'"><span class="nm">'+s.n+'</span><div class="bar" aria-hidden="true"><span style="width:'+(c/max*100)+'%"></span></div><span class="val">'+eur(c)+'<small>'+(c-min<0.005?'La más barata':'+'+eur(c-min)+' ('+nf((c/min-1)*100,0)+' %)')+'</small></span>'+
+    (s.id===S.store?'<span class="use picked" style="color:var(--accent);font-weight:600">'+ico('cart')+'En tu carro</span>':'<button type="button" class="btn use" data-store="'+s.id+'">Usar este</button>')+'</div>').join('');
+}
+
+/* Eventos */
+$('form').addEventListener('input',schedule);
+$('form').addEventListener('change',schedule);
+$('form').addEventListener('click',e=>{
+  const b=e.target.closest('[data-step]');if(!b)return;
+  const i=$(b.dataset.step),min=+i.min,max=+i.max;i.value=clamp((+i.value||0)+(+b.dataset.dir),min,max);schedule();
+});
+$('regen').addEventListener('click',()=>{S.seed++;run()});
+$('toggleAll').addEventListener('click',()=>{allOpen=!allOpen;document.querySelectorAll('.meal').forEach(d=>{if(d.tagName==='DETAILS')d.open=allOpen});$('toggleAll').textContent=allOpen?'Cerrar todas las recetas':'Abrir todas las recetas'});
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  for(const t of ['menu','lista','super'])$('p-'+t).hidden=t!==b.dataset.tab;
+});
+$('ticket').addEventListener('change',e=>{const id=e.target.dataset.ck;if(!id)return;CK[id]=e.target.checked;e.target.closest('.tl').classList.toggle('done',e.target.checked)});
+$('cmp').addEventListener('click',e=>{const b=e.target.closest('[data-store]');if(!b)return;const r=document.querySelector('input[name=store][value="'+b.dataset.store+'"]');if(r){r.checked=true;run()}});
+$('copyList').addEventListener('click',()=>{
+  const st=storeOf(S.store);
+  const txt='Lista de la compra · '+st.n+' · '+S.days+' días\n'+R.items.filter(i=>!i.owned).map(i=>'- '+i.name+': '+i.packs+' × '+fmtPack(ING[i.id])+' ('+eur(i.base*st.r)+')').join('\n')+'\nTotal estimado: '+eur(R.total);
+  const box=$('copybox');box.value=txt;
+  const fallback=()=>{box.hidden=false;box.focus();box.select()};
+  try{navigator.clipboard.writeText(txt).then(()=>{$('copyList').textContent='Copiada';setTimeout(()=>$('copyList').textContent='Copiar lista',1800)},fallback)}catch(e){fallback()}
+});
+
+buildForm();run();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

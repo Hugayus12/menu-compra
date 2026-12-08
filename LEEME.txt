@@ -1,0 +1,18 @@
+MENÚ Y COMPRA - PAQUETE PARA INSTALAR COMO APP (GRATIS)
+
+Contenido:
+  index.html            La web
+  manifest.webmanifest  Datos de la app (nombre, icono, colores)
+  sw.js                 Hace que funcione sin conexión
+  icons/                Iconos de la app
+  icon.svg              Icono original (por si quieres cambiarlo)
+
+Pasos detallados: mira la respuesta del chat. Resumen:
+  1) Crea cuenta gratis en GitHub (github.com).
+  2) Crea un repositorio público y sube todos estos archivos (con la carpeta icons).
+  3) Settings > Pages > Source: Deploy from a branch > main > / (root) > Save.
+  4) Abre https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/ en el móvil.
+  5) Android (Chrome): menú ⋮ > Instalar aplicación.
+     iPhone (Safari): Compartir > Añadir a pantalla de inicio.
+
+Para publicar una versión nueva: sustituye index.html y cambia VERSION en sw.js (v1 -> v2).
